@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trowz Store</title>
+  <link rel="icon" type="image/png" href="https://i.ibb.co/8ndBwc1J/IMG-20261202-223611.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050811;
+      --surface: #0b1120;
+      --surface-2: #111b33;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-blue: rgba(0, 149, 255, 0.45);
+      --primary: #0070ff;
+      --electric: #00a8ff;
+      --electric-soft: #60a5fa;
+      --gold: #f59e0b;
+      --green: #16a34a;
+      --green-light: #4ade80;
+      --yt: #dc2626;
+      --text: #f3f4f6;
+      --muted: #94a3b8;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      overflow-x: hidden;
+      scroll-behavior: auto;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at 50% 0%, rgba(0, 112, 255, 0.16), transparent 45%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 76px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .hidden { display: none !important; }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    /* GPU-Accelerated Touch Ripple & Press */
+    .ripple-host {
+      position: relative;
+      overflow: hidden;
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.12s ease-out, border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .ripple-host:active {
+      transform: scale3d(0.975, 0.975, 1);
+    }
+
+    .touch-ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(0, 168, 255, 0.32);
+      transform: scale3d(0, 0, 1);
+      opacity: 1;
+      will-change: transform, opacity;
+      animation: rippleWave 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    @keyframes rippleWave {
+      to {
+        transform: scale3d(1, 1, 1);
+        opacity: 0;
+      }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translate3d(-50%, 0, 0);
+      z-index: 400;
+      background: #0f172a;
+      border: 1px solid var(--border-blue);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 8px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+      display: none;
+      max-width: 90%;
+      text-align: center;
+    }
+    .toast.show { display: block; }
+
+    /* Smooth Auto Fade-Out Welcome Splash (GPU Only) */
+    .welcome-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: radial-gradient(circle at center, rgba(0, 112, 255, 0.22) 0%, #050811 65%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 1;
+      will-change: opacity, transform;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+
+    .welcome-splash.fade-out {
+      opacity: 0;
+      transform: scale3d(1.03, 1.03, 1);
+      pointer-events: none;
+    }
+
+    .splash-logo-wrap {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--electric), #1d4ed8);
+      box-shadow: 0 0 32px rgba(0, 168, 255, 0.35);
+      will-change: transform, opacity;
+      animation: splashLogoIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .splash-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      background: #050811;
+    }
+
+    .splash-title {
+      margin-top: 16px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #f8fafc;
+      opacity: 0;
+      will-change: transform, opacity;
+      transform: translate3d(0, 10px, 0);
+      animation: splashTextIn 0.5s ease 0.18s forwards;
+    }
+
+    .splash-title span { color: var(--electric); }
+
+    @keyframes splashLogoIn {
+      from { opacity: 0; transform: scale3d(0.78, 0.78, 1); }
+      to { opacity: 1; transform: scale3d(1, 1, 1); }
+    }
+
+    @keyframes splashTextIn {
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    /* Top Header (No blur = zero scroll lag) */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(5, 8, 17, 0.97);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      white-space: nowrap;
+    }
+
+    .brand-logo-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-blue);
+      overflow: hidden;
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+
+    .brand-logo-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand span { color: var(--electric); }
+
+    .currency-select {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #f3f4f6;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .inr-locked-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border-blue);
+      color: var(--electric-soft);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    /* Smooth GPU Page Transitions */
+    .view {
+      display: none;
+      padding-top: 14px;
+      will-change: transform, opacity;
+    }
+
+    .view.active { display: block; }
+
+    .view.enter-right {
+      animation: pageSlideRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .view.enter-left {
+      animation: pageSlideLeft 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pageSlideRight {
+      from { opacity: 0; transform: translate3d(26px, 0, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    @keyframes pageSlideLeft {
+      from { opacity: 0; transform: translate3d(-26px, 0, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    /* Hero Banner */
+    .hero-banner {
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 20px;
+    }
+
+    .hero-eye-wrap {
+      position: relative;
+      height: 190px;
+      overflow: hidden;
+    }
+
+    .hero-eye-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(5, 8, 17, 0.15) 0%, rgba(5, 8, 17, 0.92) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 15px;
+    }
+
+    .hero-overlay h1 {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .hero-overlay h1 span { color: var(--electric); }
+
+    .hero-overlay p {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin-top: 1px;
+    }
+
+    .banner-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .verified-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--electric);
+    }
+
+    .ig-inline-pill {
+      color: var(--electric-soft);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    /* Section Headers */
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .sec-head h2 {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: #f9fafb;
+    }
+
+    /* Events Carousel */
+    .slider-box {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 22px;
+    }
+
+    .slides {
+      display: flex;
+      will-change: transform;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide {
+      min-width: 100%;
+      background: #050811;
+    }
+
+    .slide img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .slider-arrow {
+      position: absolute;
+      top: 44%;
+      transform: translate3d(0, -50%, 0);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(5, 8, 17, 0.78);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .slider-arrow.prev { left: 8px; }
+    .slider-arrow.next { right: 8px; }
+
+    .slider-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px;
+      background: var(--surface);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #334155;
+      cursor: pointer;
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+
+    .dot.active {
+      width: 18px;
+      background: var(--electric);
+    }
+
+    /* Game Selection Cards */
+    .game-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .game-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+    }
+
+    .game-card:hover {
+      border-color: var(--border-blue);
+      background: var(--surface-2);
+    }
+
+    .game-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .game-logo-box {
+      width: 54px;
+      height: 54px;
+      border-radius: 11px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      flex-shrink: 0;
+    }
+
+    .game-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .game-info h4 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .game-info p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .arrow-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-blue);
+      color: var(--electric);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Updates Section */
+    .updates-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .update-card {
+      display: block;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .update-card:hover { border-color: var(--border-blue); }
+    .update-card img { width: 100%; height: auto; display: block; }
+
+    .update-foot {
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .update-foot h4 { font-size: 13.5px; font-weight: 700; color: #fff; }
+    .update-foot p { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+
+    .update-btn {
+      background: var(--primary);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    /* Social Cards */
+    .social-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .social-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+
+    .social-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .yt-sub-btn {
+      background: var(--yt);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .ig-follow-btn {
+      background: linear-gradient(135deg, #f58529, #dd2a7b, #8134af);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    /* Store View */
+    .store-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .back-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .selected-game-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .selected-game-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .selected-game-pill {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .game-switcher {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .switch-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .switch-chip img {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      object-fit: cover;
+    }
+
+    .switch-chip.active {
+      background: var(--surface-2);
+      border-color: var(--electric);
+      color: #fff;
+    }
+
+    /* YouTube 5% Off Box */
+    .yt-discount-box {
+      background: var(--surface);
+      border: 1px solid var(--border-blue);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .yt-discount-box.unlocked {
+      border-color: rgba(74, 222, 128, 0.4);
+      background: rgba(22, 163, 74, 0.08);
+    }
+
+    .yt-disc-text h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .yt-disc-text p {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .yt-unlock-btn {
+      background: var(--primary);
+      border: none;
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 8px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .yt-unlock-btn.confirm { background: var(--green); }
+
+    .yt-unlock-btn.done {
+      background: transparent;
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      color: var(--green-light);
+      cursor: default;
+    }
+
+    /* UC Grid */
+    .uc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .uc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 12px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .uc-card:hover {
+      border-color: var(--border-blue);
+      background: var(--surface-2);
+    }
+
+    .disc-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(22, 163, 74, 0.18);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      color: var(--green-light);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .popular-tag {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(0, 112, 255, 0.22);
+      border: 1px solid var(--border-blue);
+      color: #93c5fd;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+
+    .uc-img-box {
+      width: 58px;
+      height: 58px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin: 14px 0 10px;
+    }
+
+    .uc-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .uc-amount {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .uc-bonus {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 2px 0 10px;
+    }
+
+    .price-btn {
+      width: 100%;
+      padding: 9px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border-blue);
+      background: rgba(0, 112, 255, 0.14);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .old-price {
+      text-decoration: line-through;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .uc-card:hover .price-btn,
+    .uc-card.popular .price-btn {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Trust Strip */
+    .trust-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .trust-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .trust-box strong {
+      display: block;
+      font-size: 13px;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .trust-box span { font-size: 11px; color: var(--muted); }
+
+    /* Footer */
+    .footer-area {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .footer-copy {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    /* Bottom Fixed Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 80;
+      background: rgba(5, 8, 17, 0.98);
+      border-top: 1px solid var(--border);
+    }
+
+    .bottom-nav-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 8px 10px;
+    }
+
+    .bnav-item {
+      background: none;
+      border: 1px solid transparent;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 10px 4px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .bnav-item.active {
+      color: #fff;
+      background: var(--surface-2);
+      border-color: var(--border-blue);
+    }
+
+    .bnav-item.ig-item { color: var(--electric-soft); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 4, 10, 0.85);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border-blue);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      will-change: transform, opacity;
+      animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale3d(0.94, 0.94, 1) translate3d(0, 10px, 0); }
+      to { opacity: 1; transform: scale3d(1, 1, 1) translate3d(0, 0, 0); }
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h3 { font-size: 16px; font-weight: 700; }
+
+    .close-modal {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #fff;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .order-summary {
+      background: var(--surface-2);
+      border: 1px solid var(--border-blue);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: #cbd5e1; margin-bottom: 5px; }
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: #fff;
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--electric); }
+
+    .ig-submit {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Auto Fade-Out Welcome Splash -->
+  <div id="welcomeSplash" class="welcome-splash">
+    <div class="splash-logo-wrap">
+      <img src="https://i.ibb.co/8ndBwc1J/IMG-20261202-223611.png" alt="Trowz Store" decoding="async" />
+    </div>
+    <div class="splash-title">Welcome to <span>Trowz Store</span></div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand ripple-host" onclick="showView('home')">
+        <div class="brand-logo-circle">
+          <img src="https://i.ibb.co/8ndBwc1J/IMG-20261202-223611.png" alt="Trowz Store" decoding="async" />
+        </div>
+        <div>TROWZ <span>STORE</span></div>
+      </div>
+      <div>
+        <select id="currencySelect" class="currency-select" aria-label="Select Currency" onchange="changeCurrency(this.value)"></select>
+        <span id="bgmiInrBadge" class="inr-locked-pill hidden">INR</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== HOME VIEW ==================== -->
+    <section id="view-home" class="view active">
+      <!-- Hero Banner -->
+      <div class="hero-banner">
+        <div class="hero-eye-wrap">
+          <img
+            src="https://i.ibb.co/G3cg5HtN/ea3f7129b49259a2f2002313b0d45741.jpg"
+            alt="Trowz Store Banner"
+            class="hero-eye-img"
+            decoding="async"
+          />
+          <div class="hero-overlay">
+            <h1>TROWZ <span>STORE</span></h1>
+            <p>Instant UID Top-Up for PUBG Mobile & BGMI</p>
+          </div>
+        </div>
+        <div class="banner-bar">
+          <span class="verified-badge"><span class="dot-live"></span> <span id="countryCurrencyInfo">Currency: INR</span></span>
+          <a href="https://ig.me/m/ig_trowzpubgm" target="_blank" rel="noopener noreferrer" class="ig-inline-pill">@ig_trowzpubgm</a>
+        </div>
+      </div>
+
+      <!-- Live Events & UC Deals -->
+      <div class="sec-head">
+        <h2>Live Events & UC Deals</h2>
+      </div>
+
+      <div class="slider-box">
+        <div class="slides" id="slidesTrack">
+          <div class="slide"><img src="https://i.ibb.co/NgVD7Nnd/Screenshot-20261123-125600-com-tencent-ig.jpg" alt="Event 1" decoding="async" /></div>
+          <div class="slide"><img src="https://i.ibb.co/6c1QNdgR/Screenshot-20261123-125504-com-tencent-ig.jpg" alt="Event 2" decoding="async" /></div>
+          <div class="slide"><img src="https://i.ibb.co/rfHpwRg8/Screenshot-20261123-125425-com-tencent-ig.jpg" alt="Event 3" decoding="async" /></div>
+          <div class="slide"><img src="https://i.ibb.co/KzmZ6yBp/Screenshot-20261123-125411-com-tencent-ig.jpg" alt="Event 4" decoding="async" /></div>
+        </div>
+        <button class="slider-arrow prev ripple-host" onclick="moveSlide(-1)">‹</button>
+        <button class="slider-arrow next ripple-host" onclick="moveSlide(1)">›</button>
+        <div class="slider-dots" id="sliderDots"></div>
+      </div>
+
+      <!-- Choose Your Game -->
+      <div class="sec-head">
+        <h2>Choose Your Game</h2>
+      </div>
+
+      <div class="game-list">
+        <div class="game-card ripple-host" onclick="selectGame('PUBG MOBILE')">
+          <div class="game-left">
+            <div class="game-logo-box">
+              <img src="https://i.ibb.co/7TKyPhR/compressed-1795416704836.jpg" alt="PUBG MOBILE" decoding="async" />
+            </div>
+            <div class="game-info">
+              <h4>PUBG MOBILE</h4>
+              <p>Global Version</p>
+            </div>
+          </div>
+          <div class="arrow-circle">→</div>
+        </div>
+
+        <div class="game-card ripple-host" onclick="selectGame('BGMI')">
+          <div class="game-left">
+            <div class="game-logo-box">
+              <img src="https://i.ibb.co/sJ2gGXb4/compressed-1795416676312.jpg" alt="BGMI" decoding="async" />
+            </div>
+            <div class="game-info">
+              <h4>BGMI</h4>
+              <p>Battlegrounds Mobile India</p>
+            </div>
+          </div>
+          <div class="arrow-circle">→</div>
+        </div>
+      </div>
+
+      <!-- PUBG & BGMI Updates -->
+      <div class="sec-head">
+        <h2>PUBG & BGMI Updates</h2>
+      </div>
+
+      <div class="updates-grid">
+        <a
+          class="update-card ripple-host"
+          href="https://sg.creatorhub.pubgmobile.com/t/eeKfmS"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img src="https://i.ibb.co/JJVM96J/images.jpg" alt="PUBG Mobile New Update" loading="lazy" decoding="async" />
+          <div class="update-foot">
+            <div>
+              <h4>PUBG Mobile New Update</h4>
+              <p>Open official download page</p>
+            </div>
+            <span class="update-btn">Open →</span>
+          </div>
+        </a>
+
+        <a
+          class="update-card ripple-host"
+          href="https://play.google.com/store/apps/details?id=com.pubg.imobile"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img src="https://i.ibb.co/bjzxK3Ss/images-1.jpg" alt="BGMI New Update" loading="lazy" decoding="async" />
+          <div class="update-foot">
+            <div>
+              <h4>BGMI New Update</h4>
+              <p>Open Google Play Store</p>
+            </div>
+            <span class="update-btn">Play Store →</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Social Links -->
+      <div class="social-stack">
+        <a
+          class="social-card ripple-host"
+          href="https://www.youtube.com/@ITrowzPUBG"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="social-left">
+            <svg width="36" height="25" viewBox="0 0 24 17" fill="none">
+              <rect width="24" height="17" rx="4" fill="#DC2626"/>
+              <path d="M10 4.8L16 8.5L10 12.2V4.8Z" fill="white"/>
+            </svg>
+            <div>
+              <h4 style="font-size:14px; font-weight:700;">@ITrowzPUBG</h4>
+              <p style="font-size:11.5px; color:var(--muted);">Subscribe on YouTube for 5% off</p>
+            </div>
+          </div>
+          <span class="yt-sub-btn">Subscribe</span>
+        </a>
+
+        <a
+          class="social-card ripple-host"
+          href="https://www.instagram.com/ig_trowzpubgm/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <div class="social-left">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+              <defs>
+                <linearGradient id="igGrad" x1="0" y1="24" x2="24" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#f58529"/>
+                  <stop offset="0.5" stop-color="#dd2a7b"/>
+                  <stop offset="1" stop-color="#8134af"/>
+                </linearGradient>
+              </defs>
+              <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#igGrad)"/>
+              <circle cx="12" cy="12" r="4" stroke="white" stroke-width="1.8"/>
+              <circle cx="17.2" cy="6.8" r="1.2" fill="white"/>
+            </svg>
+            <div>
+              <h4 style="font-size:14px; font-weight:700;">@ig_trowzpubgm</h4>
+              <p style="font-size:11.5px; color:var(--muted);">Official Instagram</p>
+            </div>
+          </div>
+          <span class="ig-follow-btn">Message</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ==================== STORE VIEW ==================== -->
+    <section id="view-store" class="view">
+      <div class="store-top-bar">
+        <button class="back-btn ripple-host" onclick="showView('home')">← Back</button>
+        <div class="selected-game-wrap">
+          <img id="selectedGameThumb" class="selected-game-thumb" src="https://i.ibb.co/7TKyPhR/compressed-1795416704836.jpg" alt="" />
+          <div class="selected-game-pill" id="selectedGameLabel">PUBG MOBILE</div>
+        </div>
+      </div>
+
+      <!-- Quick Game Switcher -->
+      <div class="game-switcher" id="gameSwitcher">
+        <button class="switch-chip active ripple-host" data-game="PUBG MOBILE" onclick="selectGame('PUBG MOBILE', false)">
+          <img src="https://i.ibb.co/7TKyPhR/compressed-1795416704836.jpg" alt="" /> PUBG MOBILE
+        </button>
+        <button class="switch-chip ripple-host" data-game="BGMI" onclick="selectGame('BGMI', false)">
+          <img src="https://i.ibb.co/sJ2gGXb4/compressed-1795416676312.jpg" alt="" /> BGMI
+        </button>
+      </div>
+
+      <!-- YouTube Subscribe 5% Off Box -->
+      <div class="yt-discount-box" id="ytDiscountBox">
+        <div class="yt-disc-text">
+          <h4 id="ytDiscTitle">Unlock 5% Off</h4>
+          <p id="ytDiscSub">Subscribe to @ITrowzPUBG for 5% off on all packs.</p>
+        </div>
+        <button type="button" class="yt-unlock-btn ripple-host" id="ytUnlockBtn" onclick="handleYtDiscount()">Subscribe</button>
+      </div>
+
+      <!-- UC Packs Grid -->
+      <div class="uc-grid" id="ucGrid"></div>
+
+      <!-- Trust Strip -->
+      <div class="trust-strip">
+        <div class="trust-box">
+          <strong>UID Only</strong>
+          <span>No login needed</span>
+        </div>
+        <div class="trust-box">
+          <strong>5–10 Min</strong>
+          <span>Avg delivery</span>
+        </div>
+        <div class="trust-box">
+          <strong>Instagram</strong>
+          <span>@ig_trowzpubgm</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer-area">
+      <div class="hero-banner" style="margin-bottom:10px;">
+        <div class="hero-eye-wrap" style="height:115px;">
+          <img
+            src="https://i.ibb.co/G3cg5HtN/ea3f7129b49259a2f2002313b0d45741.jpg"
+            alt="Trowz Store"
+            class="hero-eye-img"
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="hero-overlay" style="padding:12px;">
+            <h1 style="font-size:18px;">TROWZ <span>STORE</span></h1>
+          </div>
+        </div>
+        <div class="banner-bar">
+          <a href="https://www.youtube.com/@ITrowzPUBG" target="_blank" rel="noopener noreferrer" style="color:#fca5a5; font-weight:600;">@ITrowzPUBG</a>
+          <a href="https://www.instagram.com/ig_trowzpubgm/" target="_blank" rel="noopener noreferrer" class="ig-inline-pill">@ig_trowzpubgm</a>
+        </div>
+      </div>
+      <p class="footer-copy">© 2026 Trowz Store. All rights reserved.</p>
+    </footer>
+  </main>
+
+  <!-- Bottom Fixed Navigation Bar -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="bnav-item active ripple-host" data-view="home" onclick="showView('home')">Home</button>
+      <button class="bnav-item ripple-host" data-view="store" onclick="showView('store')">UC Store</button>
+      <a class="bnav-item ig-item ripple-host" href="https://ig.me/m/ig_trowzpubgm" target="_blank" rel="noopener noreferrer">Instagram</a>
+    </div>
+  </nav>
+
+  <!-- Checkout Modal -->
+  <div class="modal-backdrop" id="checkoutModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Complete Your Order</h3>
+        <button class="close-modal ripple-host" onclick="closeModal()">✕</button>
+      </div>
+      <div class="order-summary">
+        <div>
+          <div style="font-size:12px; color:var(--electric-soft);" id="modalGameName">PUBG MOBILE</div>
+          <strong style="font-size:16px;" id="modalPackName">60 UC</strong>
+        </div>
+        <div style="font-size:19px; font-weight:700; color:var(--gold);" id="modalPackPrice">₹95</div>
+      </div>
+      <form onsubmit="submitInstagramOrder(event)">
+        <div class="field">
+          <label for="uidInput">Player Character ID (UID) *</label>
+          <input id="uidInput" type="text" inputmode="numeric" placeholder="e.g. 5123456789" required />
+        </div>
+        <div class="field">
+          <label for="ignInput">In-Game Name *</label>
+          <input id="ignInput" type="text" placeholder="Enter your exact in-game name" required />
+        </div>
+        <button type="submit" class="ig-submit ripple-host">Send Order on Instagram (@ig_trowzpubgm)</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      storeName: "Trowz Store",
+      instagramDmUrl: "https://ig.me/m/ig_trowzpubgm",
+      youtubeSubscribeUrl: "https://www.youtube.com/@ITrowzPUBG?sub_confirmation=1",
+      ucIcon: "https://i.ibb.co/LXQ2nRsR/images.jpg",
+
+      games: {
+        "PUBG MOBILE": {
+          logo: "https://i.ibb.co/7TKyPhR/compressed-1795416704836.jpg",
+          packs: [
+            { uc: "60 UC", bonus: "Starter Pack", baseINR: 100, popular: false },
+            { uc: "325 UC", bonus: "300 + 25 Bonus", baseINR: 453, popular: false },
+            { uc: "660 UC", bonus: "600 + 60 Bonus", baseINR: 895, popular: true },
+            { uc: "1800 UC", bonus: "1500 + 300 Bonus", baseINR: 2211, popular: false },
+            { uc: "3850 UC", bonus: "3000 + 850 Bonus", baseINR: 4841, popular: false },
+            { uc: "8100 UC", bonus: "6000 + 2100 Bonus", baseINR: 9684, popular: true }
+          ]
+        },
+        "BGMI": {
+          logo: "https://i.ibb.co/sJ2gGXb4/compressed-1795416676312.jpg",
+          packs: [
+            { uc: "60 UC", bonus: "Starter Pack", baseINR: 120, popular: false },
+            { uc: "325 UC", bonus: "300 + 25 Bonus", baseINR: 500, popular: false },
+            { uc: "660 UC", bonus: "600 + 60 Bonus", baseINR: 950, popular: true },
+            { uc: "1800 UC", bonus: "1500 + 300 Bonus", baseINR: 2300, popular: false },
+            { uc: "3850 UC", bonus: "3000 + 850 Bonus", baseINR: 4599, popular: false },
+            { uc: "8100 UC", bonus: "6000 + 2100 Bonus", baseINR: 9200, popular: true }
+          ]
+        }
+      }
+    };
+
+    const CURRENCIES = [
+      "INR", "USD", "PKR", "BDT", "NPR", "AED", "SAR", "KWD", "QAR", "OMR", "BHD",
+      "EGP", "TRY", "MYR", "IDR", "PHP", "THB", "VND", "SGD", "GBP", "EUR",
+      "RUB", "BRL", "KRW", "JPY", "CAD", "AUD", "KZT", "UZS", "IQD", "JOD", "LKR", "MMK"
+    ];
+
+    const ZERO_DECIMALS = ["INR", "PKR", "BDT", "NPR", "IDR", "VND", "KRW", "JPY", "IQD", "MMK", "LKR", "KZT", "UZS"];
+
+    let ratesFromINR = {
+      INR: 1, USD: 0.0118, PKR: 3.28, BDT: 1.41, NPR: 1.60, AED: 0.0433, SAR: 0.0442,
+      KWD: 0.0036, QAR: 0.0429, OMR: 0.0045, BHD: 0.0044, EGP: 0.58, TRY: 0.41,
+      MYR: 0.052, IDR: 186, PHP: 0.69, THB: 0.40, VND: 298, SGD: 0.0158,
+      GBP: 0.0093, EUR: 0.0111, RUB: 1.18, BRL: 0.070, KRW: 16.5, JPY: 1.80,
+      CAD: 0.0165, AUD: 0.0182, KZT: 5.9, UZS: 151, IQD: 15.4, JOD: 0.0084, LKR: 3.45, MMK: 24.8
+    };
+
+    const COUNTRY_TO_CURRENCY = {
+      IN: "INR", PK: "PKR", BD: "BDT", NP: "NPR", LK: "LKR", MM: "MMK",
+      US: "USD", AE: "AED", SA: "SAR", KW: "KWD", QA: "QAR", OM: "OMR", BH: "BHD",
+      EG: "EGP", IQ: "IQD", JO: "JOD", TR: "TRY", MY: "MYR", ID: "IDR", PH: "PHP",
+      TH: "THB", VN: "VND", SG: "SGD", GB: "GBP", RU: "RUB", BR: "BRL", KR: "KRW",
+      JP: "JPY", CA: "CAD", AU: "AUD", KZ: "KZT", UZ: "UZS",
+      DE: "EUR", FR: "EUR", IT: "EUR", ES: "EUR", NL: "EUR", BE: "EUR", AT: "EUR", PT: "EUR", IE: "EUR", FI: "EUR", GR: "EUR"
+    };
+
+    const TZ_TO_CURRENCY = {
+      "Asia/Kolkata": "INR", "Asia/Calcutta": "INR",
+      "Asia/Karachi": "PKR", "Asia/Dhaka": "BDT", "Asia/Kathmandu": "NPR", "Asia/Colombo": "LKR",
+      "Asia/Dubai": "AED", "Asia/Riyadh": "SAR", "Asia/Kuwait": "KWD", "Asia/Qatar": "QAR",
+      "Asia/Muscat": "OMR", "Asia/Bahrain": "BHD", "Africa/Cairo": "EGP", "Europe/Istanbul": "TRY",
+      "Asia/Kuala_Lumpur": "MYR", "Asia/Jakarta": "IDR", "Asia/Manila": "PHP", "Asia/Bangkok": "THB",
+      "Asia/Ho_Chi_Minh": "VND", "Asia/Singapore": "SGD", "Europe/London": "GBP",
+      "Asia/Seoul": "KRW", "Asia/Tokyo": "JPY", "America/Sao_Paulo": "BRL", "Europe/Moscow": "RUB",
+      "Australia/Sydney": "AUD", "America/Toronto": "CAD"
+    };
+
+    let selectedCurrency = "INR";
+    let userManuallyPickedCurrency = false;
+    let activeView = "home";
+    let selectedGame = "PUBG MOBILE";
+    let selectedPack = null;
+    let slideIndex = 0;
+    let ytSubStep = "idle";
+    let isYtSubscribed = false;
+
+    const YT_SUB_KEY = "trowz_yt_sub_v1";
+
+    // GPU-Smooth Touch Ripple
+    document.addEventListener("pointerdown", function (e) {
+      const target = e.target.closest(".ripple-host");
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) * 1.35;
+      const ripple = document.createElement("span");
+      ripple.className = "touch-ripple";
+      ripple.style.width = ripple.style.height = size + "px";
+      ripple.style.left = (e.clientX - rect.left - size / 2) + "px";
+      ripple.style.top = (e.clientY - rect.top - size / 2) + "px";
+      target.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 500);
+    }, { passive: true });
+
+    // Auto Fade-Out Welcome Splash
+    function startWelcomeSplash() {
+      const splash = document.getElementById("welcomeSplash");
+      setTimeout(() => {
+        splash.classList.add("fade-out");
+        setTimeout(() => { splash.style.display = "none"; }, 560);
+      }, 1500);
+    }
+
+    // YouTube 5% Off
+    function loadSubState() {
+      try { isYtSubscribed = localStorage.getItem(YT_SUB_KEY) === "1"; } catch (e) {}
+      if (isYtSubscribed) ytSubStep = "unlocked";
+      updateYtDiscountUI();
+    }
+
+    function saveSubState(val) {
+      isYtSubscribed = val;
+      try { localStorage.setItem(YT_SUB_KEY, val ? "1" : "0"); } catch (e) {}
+    }
+
+    function updateYtDiscountUI() {
+      const box = document.getElementById("ytDiscountBox");
+      const title = document.getElementById("ytDiscTitle");
+      const sub = document.getElementById("ytDiscSub");
+      const btn = document.getElementById("ytUnlockBtn");
+
+      if (isYtSubscribed) {
+        box.classList.add("unlocked");
+        title.textContent = "5% Subscriber Discount Active";
+        sub.textContent = "5% off applied on all packs.";
+        btn.textContent = "Unlocked";
+        btn.className = "yt-unlock-btn done";
+      } else if (ytSubStep === "verifying") {
+        title.textContent = "Confirm Your Subscription";
+        sub.textContent = "Subscribed to @ITrowzPUBG? Tap confirm to apply 5% off.";
+        btn.textContent = "Confirm 5% Off";
+        btn.className = "yt-unlock-btn confirm ripple-host";
+      } else {
+        box.classList.remove("unlocked");
+        title.textContent = "Unlock 5% Off";
+        sub.textContent = "Subscribe to @ITrowzPUBG for 5% off on all packs.";
+        btn.textContent = "Subscribe";
+        btn.className = "yt-unlock-btn ripple-host";
+      }
+    }
+
+    function handleYtDiscount() {
+      if (isYtSubscribed) return;
+
+      if (ytSubStep === "idle") {
+        window.open(CONFIG.youtubeSubscribeUrl, "_blank", "noopener,noreferrer");
+        ytSubStep = "verifying";
+        updateYtDiscountUI();
+        showToast("Subscribe on YouTube, then tap Confirm 5% Off.");
+      } else if (ytSubStep === "verifying") {
+        saveSubState(true);
+        ytSubStep = "unlocked";
+        updateYtDiscountUI();
+        renderPacks();
+        showToast("5% Subscriber Discount Applied.");
+      }
+    }
+
+    // Currency & Location
+    function populateCurrencyDropdown() {
+      const sel = document.getElementById("currencySelect");
+      sel.innerHTML = CURRENCIES.map(c => `<option value="${c}">${c}</option>`).join("");
+      sel.value = selectedCurrency;
+    }
+
+    function updateTopbarCurrencyUI() {
+      const sel = document.getElementById("currencySelect");
+      const bgmiBadge = document.getElementById("bgmiInrBadge");
+      const isBgmiStore = activeView === "store" && selectedGame === "BGMI";
+      sel.classList.toggle("hidden", isBgmiStore);
+      bgmiBadge.classList.toggle("hidden", !isBgmiStore);
+    }
+
+    function detectInitialCurrency() {
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (tz && TZ_TO_CURRENCY[tz]) {
+          selectedCurrency = TZ_TO_CURRENCY[tz];
+        } else if (tz && tz.startsWith("America/")) {
+          selectedCurrency = "USD";
+        } else if (tz && tz.startsWith("Europe/")) {
+          selectedCurrency = "EUR";
+        }
+      } catch (e) {}
+
+      document.getElementById("currencySelect").value = selectedCurrency;
+      updateCurrencyLabels();
+
+      fetch("https://ipwho.is/")
+        .then(r => r.json())
+        .then(data => {
+          if (userManuallyPickedCurrency) return;
+          if (data && data.success && data.country_code) {
+            const mapped = COUNTRY_TO_CURRENCY[data.country_code];
+            if (mapped && CURRENCIES.includes(mapped)) {
+              selectedCurrency = mapped;
+              document.getElementById("currencySelect").value = selectedCurrency;
+              updateCurrencyLabels(data.country);
+              renderPacks();
+            }
+          }
+        })
+        .catch(() => {});
+    }
+
+    function fetchLiveExchangeRates() {
+      fetch("https://open.er-api.com/v6/latest/INR")
+        .then(r => r.json())
+        .then(data => {
+          if (data && data.result === "success" && data.rates) {
+            ratesFromINR = { ...ratesFromINR, ...data.rates, INR: 1 };
+            renderPacks();
+          }
+        })
+        .catch(() => {});
+    }
+
+    function changeCurrency(cur) {
+      userManuallyPickedCurrency = true;
+      selectedCurrency = cur;
+      updateCurrencyLabels();
+      renderPacks();
+    }
+
+    function updateCurrencyLabels(countryName) {
+      const info = document.getElementById("countryCurrencyInfo");
+      if (info) {
+        info.textContent = countryName
+          ? `${countryName} (${selectedCurrency})`
+          : `Currency: ${selectedCurrency}`;
+      }
+    }
+
+    function getPackPriceINR(pack) {
+      if (!isYtSubscribed) return pack.baseINR;
+      return Math.round(pack.baseINR * 0.95);
+    }
+
+    function formatPriceForGame(amountInINR, gameName) {
+      const targetCurrency = gameName === "BGMI" ? "INR" : selectedCurrency;
+      const rate = gameName === "BGMI" ? 1 : (ratesFromINR[targetCurrency] || 1);
+      const converted = amountInINR * rate;
+      const isZeroDec = ZERO_DECIMALS.includes(targetCurrency);
+
+      try {
+        return new Intl.NumberFormat("en-US", {
+          style: "currency",
+          currency: targetCurrency,
+          minimumFractionDigits: isZeroDec ? 0 : 2,
+          maximumFractionDigits: isZeroDec ? 0 : 2
+        }).format(converted);
+      } catch (e) {
+        const val = isZeroDec ? Math.round(converted) : converted.toFixed(2);
+        return `${targetCurrency} ${val}`;
+      }
+    }
+
+    // Store & Instagram Order
+    function copyOrderText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      } catch (e) {}
+    }
+
+    function renderPacks() {
+      const packs = CONFIG.games[selectedGame].packs;
+      const grid = document.getElementById("ucGrid");
+      grid.innerHTML = packs.map((p, idx) => {
+        const finalINR = getPackPriceINR(p);
+        const finalFormatted = formatPriceForGame(finalINR, selectedGame);
+        const origFormatted = formatPriceForGame(p.baseINR, selectedGame);
+
+        return `
+          <div class="uc-card ripple-host ${p.popular ? 'popular' : ''}" onclick="openCheckout(${idx})">
+            ${isYtSubscribed ? '<span class="disc-badge">-5% OFF</span>' : ''}
+            ${p.popular ? '<span class="popular-tag">Popular</span>' : ''}
+            <div class="uc-img-box">
+              <img src="${CONFIG.ucIcon}" alt="UC" decoding="async" />
+            </div>
+            <div class="uc-amount">${p.uc}</div>
+            <div class="uc-bonus">${p.bonus}</div>
+            <button type="button" class="price-btn">
+              ${isYtSubscribed ? `<span class="old-price">${origFormatted}</span>` : ''}
+              <span>${finalFormatted}</span>
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function showView(name) {
+      if (activeView === name) return;
+      const animClass = name === "store" ? "enter-right" : "enter-left";
+      activeView = name;
+
+      window.scrollTo(0, 0);
+      document.querySelectorAll(".view").forEach(v => {
+        v.classList.remove("active", "enter-right", "enter-left");
+      });
+
+      const targetView = document.getElementById("view-" + name);
+      targetView.classList.add("active");
+      void targetView.offsetWidth;
+      targetView.classList.add(animClass);
+
+      document.querySelectorAll(".bnav-item[data-view]").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === name);
+      });
+      updateTopbarCurrencyUI();
+    }
+
+    function selectGame(gameName, goStore = true) {
+      selectedGame = gameName;
+      document.getElementById("selectedGameLabel").textContent = gameName;
+      document.getElementById("selectedGameThumb").src = CONFIG.games[gameName].logo;
+
+      document.querySelectorAll(".switch-chip").forEach(c => {
+        c.classList.toggle("active", c.dataset.game === gameName);
+      });
+
+      if (goStore) showView("store");
+      else updateTopbarCurrencyUI();
+
+      renderPacks();
+    }
+
+    function openCheckout(idx) {
+      selectedPack = CONFIG.games[selectedGame].packs[idx];
+      const finalINR = getPackPriceINR(selectedPack);
+      document.getElementById("modalGameName").textContent = selectedGame;
+      document.getElementById("modalPackName").textContent = `${selectedPack.uc} (${selectedPack.bonus})`;
+      document.getElementById("modalPackPrice").textContent = formatPriceForGame(finalINR, selectedGame);
+      document.getElementById("checkoutModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("checkoutModal").classList.remove("open");
+    }
+
+    function submitInstagramOrder(e) {
+      e.preventDefault();
+      const uid = document.getElementById("uidInput").value.trim();
+      const ign = document.getElementById("ignInput").value.trim();
+      if (!uid || !ign) return;
+
+      const finalINR = getPackPriceINR(selectedPack);
+      const orderCurrency = selectedGame === "BGMI" ? "INR" : selectedCurrency;
+      const priceStr = formatPriceForGame(finalINR, selectedGame);
+      const discStatus = isYtSubscribed
+        ? "5% OFF (YouTube Subscriber @ITrowzPUBG)"
+        : "Standard Price";
+
+      const msg =
+        `NEW UC ORDER - ${CONFIG.storeName}\n` +
+        `Game: ${selectedGame}\n` +
+        `Pack: ${selectedPack.uc} (${selectedPack.bonus})\n` +
+        `Price: ${priceStr} (${orderCurrency})\n` +
+        `Discount: ${discStatus}\n` +
+        `Character ID: ${uid}\n` +
+        `In-Game Name: ${ign}\n` +
+        `Please share payment details.`;
+
+      copyOrderText(msg);
+      window.open(CONFIG.instagramDmUrl, "_blank", "noopener,noreferrer");
+      closeModal();
+      showToast("Order copied. Paste and send in Instagram DM.");
+    }
+
+    function setupSlider() {
+      const total = document.querySelectorAll("#slidesTrack .slide").length;
+      const dotsWrap = document.getElementById("sliderDots");
+      for (let i = 0; i < total; i++) {
+        const d = document.createElement("div");
+        d.className = "dot" + (i === 0 ? " active" : "");
+        d.onclick = () => goToSlide(i);
+        dotsWrap.appendChild(d);
+      }
+      setInterval(() => moveSlide(1), 4500);
+    }
+
+    function moveSlide(dir) {
+      const total = document.querySelectorAll("#slidesTrack .slide").length;
+      goToSlide((slideIndex + dir + total) % total);
+    }
+
+    function goToSlide(idx) {
+      slideIndex = idx;
+      document.getElementById("slidesTrack").style.transform = `translate3d(-${idx * 100}%, 0, 0)`;
+      document.querySelectorAll("#sliderDots .dot").forEach((d, i) => {
+        d.classList.toggle("active", i === idx);
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 3200);
+    }
+
+    function init() {
+      populateCurrencyDropdown();
+      loadSubState();
+      detectInitialCurrency();
+      fetchLiveExchangeRates();
+      renderPacks();
+      setupSlider();
+      updateTopbarCurrencyUI();
+      startWelcomeSplash();
+    }
+
+    init();
+  </script>
+</body>
+</html>
